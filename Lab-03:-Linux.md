@@ -33,7 +33,9 @@ To access my linux machine from any other system on my network I will use `ssh g
 
 Useful commands to remember
 * `ls -l` shows files in a directory in the long format. Allows to see permissions of a file, when it was created and more.
-* 'grep' - used to filter the output of a command for a specific word. Will output the entire line that the word is on
+* `grep` - used to filter the output of a command for a specific word. Will output the entire line that the word is on
+* `adduser` and `usermod` - Used to create an account and to assign that user to a group.
+
 
 
 
