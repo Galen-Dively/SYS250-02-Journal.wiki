@@ -4,8 +4,7 @@ To begin setting up the environment I added a network adapter to my fw01 compute
 DHCP Config File Template
 
 !!!Always Tab the configs\
-network `network id` netmask `subnet mask` {\
- ### Some common configs\
+network `network id` netmask `subnet mask` {\\
  
  range `last ip address range` `last ip address`\
  option routers `default gateway;       # Default gateway\
