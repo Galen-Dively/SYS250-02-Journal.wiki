@@ -1,42 +1,78 @@
-The first step was to configure the network of my linux box using `nmtui`.
-The configuration was set as:\
-* IP address and netmask in CIDR - 10.0.5.3/24
-* Default Gateway - 10.0.5.2 (the address for fw01)
-* DNS - 10.0.5.5 (the address for ad02)
-* Search Domain - galen.local
-* Hostname - galen-dhcp01
+# Tech Journal: Windows Server Core Setup and File Services
 
-The next step was to add a privileged user\
-In Linux this is done using `adduser` and `usermod`\
-To create the user: `useradd galen`\
-To make the user privileged it must be added to the wheel group: `usermod -aG wheel galen`\
-Now I have user _galen_ with sudo privileges
+## Step 1: Configure Network on FS01
 
-After signing out of root and signing back in using _galen_ user, I will test network connectivity.\
-Checking LAN connectivity:
-* Using the `ping` command I will ping each system in my LAN
-* After getting a response from all machines I can concur my LAN is working.
+The first step in setting up the `FS01` machine was to configure its network using the built-in `sconfig` command-line utility. I used `Option 8` in the `sconfig` menu to set the following static IP configuration:
 
-Checking WAN connectivity:
-* To check for WAN connectivity I will use ping again, but this time I am pining for something outside of my LAN, such as 8.8.8.8.
-* After getting a successful response back I know WAN connectivity works
+- **IP Address**: 10.0.5.8
+- **Subnet Mask**: 255.255.255.0 (/24)
+- **Default Gateway**: 10.0.5.1
+- **DNS Server**: 10.0.5.5 (address for AD02)
+- **Search Domain**: `yourdomain.local`
+- **Hostname**: `fs01-firstname`
 
+The configuration was verified after a reboot and confirmed by using `ipconfig` to check the assigned IP and the hostname change.
 
-Now I will setup a DNS record on ad02 for dhcp01.\
-Using the DNS Manager inside ad02 I created an A record and an associated PTR record for dhcp01.\
-I tested this connection by pining dhcp01 using only its hostname from wks01. The ping was successful meaning the DNS record is setup correctly and functioning properly.
+## Step 2: Join FS01 to the Domain
 
+To join the server to the Active Directory domain, I used `sconfig` again, selecting `Option 1` (Domain/Workgroup). I joined the domain `yourdomain.local` and provided my domain admin credentials to complete the process. After another reboot, I verified that `FS01` was successfully joined to the domain by logging in with the domain admin account.
 
-Using SSH\
-I can access a shell of dhcp01 from wks01 using ssh.
-To access my linux machine from any other system on my network I will use `ssh galen@galen-dhcp01`
+## Step 3: Remote Administration Using RSAT
 
-Useful commands to remember
-* `ls -l` shows files in a directory in the long format. Allows to see permissions of a file, when it was created and more.
-* `grep` - used to filter the output of a command for a specific word. Will output the entire line that the word is on
-* `adduser` and `usermod` - Used to create an account and to assign that user to a group.
+Next, I connected to `FS01` remotely from `AD02` using Remote Server Administration Tools (RSAT). To set this up:
 
+1. Open **Server Manager** on `AD02`.
+2. Add `FS01` to **All Servers**.
+3. Install **File Services Role** on `FS01` using the **Add Roles and Features** wizard.
 
+## Step 4: Setting Up the OU Structure and Creating Users
 
+On `AD02`, I used **Active Directory Users and Computers** to set up the following:
 
+- Created an **Organizational Unit (OU)** named `SYS255\Groups`.
+- Created a new **Global Security Group** called `Sales-Users`.
+- Created two standard domain users: `Bob` and `Alice`, in the `SYS255\Users` OU.
+- Added `Alice` to the `Sales-Users` group.
 
+## Step 5: Configuring the File Share on FS01
+
+To configure the `Sales` file share on `FS01`, I performed the following steps:
+
+1. Open **Server Manager** on `AD02`.
+2. Select **Add Roles and Features** on `FS01` and ensure that **File Server Resource Manager** is installed.
+3. On `AD02`, connect to `FS01` and use **File and Storage Services** to create a new **SMB Quick Share**:
+   - **Share Name**: `Sales`
+   - **Local Path**: `C:\Shares\Sales`
+   - **Remote Path**: `\\FS01\Sales`
+
+4. Customize the share permissions by:
+   - Assigning `Sales-Users` group with **Full Control** permissions.
+   - Removing the `Everyone` group from the share.
+
+## Step 6: Testing Permissions
+
+Testing access from `WSK02` as both `Bob` and `Alice` yielded the following results:
+
+- **Alice** (member of `Sales-Users`): Could successfully **read and write** to `\\FS01\Sales`.
+- **Bob** (not a member of `Sales-Users`): Could **not read or write** to `\\FS01\Sales`.
+
+## Step 7: Group Policy to Map Network Drive
+
+### Group Policy Configuration:
+I created a **Group Policy Object (GPO)** to map the `S:\` drive to `\\FS01\Sales` for all members of the `Sales-Users` group.
+
+Steps:
+
+1. Open **Group Policy Management** on `AD02`.
+2. Create a new GPO named `Map Sales Drive`.
+3. Navigate to **User Configuration** > **Preferences** > **Windows Settings** > **Drive Maps**.
+4. Create a new mapped drive with the following settings:
+   - **Location**: `\\FS01\Sales`
+   - **Drive Letter**: `S:`
+   - **Action**: `Create`
+5. Enable **Item-level targeting** to apply the GPO only to the `Sales-Users` group.
+
+### gpresult and Mapped Drive Verification:
+After running `gpupdate /force`, I used `gpresult /r` to confirm that the GPO was applied, and the `S:\` drive was successfully mapped for `Alice`.
+
+---
