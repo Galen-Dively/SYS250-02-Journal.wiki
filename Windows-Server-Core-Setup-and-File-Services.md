@@ -1,21 +1,8 @@
 # Tech Journal: Windows Server Core Setup and File Services
 
-## Step 1: Configure Network on FS01
+## Step 1: Join FS01 to the Domain
 
-The first step in setting up the `FS01` machine was to configure its network using the built-in `sconfig` command-line utility. I used `Option 8` in the `sconfig` menu to set the following static IP configuration:
-
-- **IP Address**: 10.0.5.8
-- **Subnet Mask**: 255.255.255.0 (/24)
-- **Default Gateway**: 10.0.5.2
-- **DNS Server**: 10.0.5.6 (address for AD02)
-- **Search Domain**: `galen.local`
-- **Hostname**: `fs01-galen`
-
-The configuration was verified after a reboot and confirmed by using `ipconfig` to check the assigned IP and the hostname change.
-
-## Step 2: Join FS01 to the Domain
-
-To join the server to the Active Directory domain, I used `sconfig` again, selecting `Option 1` (Domain/Workgroup). I joined the domain `yourdomain.local` and provided my domain admin credentials to complete the process. After another reboot, I verified that `FS01` was successfully joined to the domain by logging in with the domain admin account.
+To join the server to the Active Directory domain, I used `sconfig` again, selecting `Option 1` (Domain/Workgroup). I joined the domain `galen.local` and provided my domain admin credentials to complete the process. After another reboot, I verified that `FS01` was successfully joined to the domain by logging in with the domain admin account.
 
 ## Step 3: Remote Administration Using RSAT
 
