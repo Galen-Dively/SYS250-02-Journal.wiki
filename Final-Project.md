@@ -10,7 +10,7 @@ Second Step: Ensure http traffic is passed through the firewall
 2. Saves changes to the firewall with `sudo firewall-cmd --reload`
 
 Steps 1 & 2 can be made into a small script just to make it easier.
-I have done this in install_nginx.sh.
+I have done this in [install_nginx.sh](https://github.com/Galen-Dively/SYS250-02-Journal/blob/main/scripts/install_nginx.sh).
 
 ### References Used
 * Installing nginx on rocky
