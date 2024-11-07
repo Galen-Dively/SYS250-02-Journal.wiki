@@ -1,0 +1,17 @@
+### Testing
+Before using it on my live blog01 I am setting it up on a Rocky Linux machine set up using vmware on my macbook. This is for troubleshooting and to see where I can automate it on my blog01
+
+First Step: Install & Configure Nginx
+1. Install nginx using `sudo dnf install nginx -y`.
+2. Enable the service immediately with `sudo systemctl enable --now nginx`
+
+Second Step: Ensure http traffic is passed through the firewall
+1. Allow http through firewall using `sudo firewall-cmd --permanent --add-service=http`
+2. Saves changes to the firewall with `sudo firewall-cmd --reload`
+
+Steps 1 & 2 can be made into a small script just to make it easier.
+I have done this in install_nginx.sh.
+
+### References Used
+* Installing nginx on rocky
+    * [Link One](https://ciq.com/blog/how-to-install-the-nginx-web-server-on-rocky-linux/)
